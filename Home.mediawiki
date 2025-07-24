@@ -151,3 +151,57 @@ when AFTER_UPDATE
 }
 }
 
+4. Create the object called "Customer Project" and create Status field under this object with picklist data type (values = Active, Inactive). Create the relationship between this custom object and Opportunity so that Customer Project is related to Opportunity. 
+
+Create Active Customer project- field on Opportunity object (Data Type = Checkbox)
+
+When we create Customer Project for an Opportunity with status = Active, then Active Customer checkbox on Opportunity detail page is automatically checked. 
+
+trigger CustomerProjectTrigger on Customer_Project__c
+{
+CustomerProjectTriggerHandler.run();
+}
+
+public class CustomerProjectTriggerHandler 
+{
+public static void run()
+{
+switch on Trigger.OperationType
+{
+when AFTER_INSERT
+{
+List<Customer_Project__c> lstCp = Trigger.new;
+ Set<Id> oppId = new Set<Id> ();
+for(Custom_Project__c cp:lstCp)
+                {
+                   if(cp.Opportunity__c != NULL)
+                       oppId.add(cp.Opportunity__c);
+                }
+                
+                List<Opportunity> lstOpp = [SELECT Active_Customer_project__c,
+                                            (SELECT Staus__c FROM Customer_Projects__r) 
+                                            FROM Opportunity
+                                           	WHERE Id IN:oppId];
+                system.debug(lstOpp);
+                
+                for(Opportunity opp:lstOpp)
+                {
+                    for(Customer_Project__c cp1:opp.Customer_Projects__r)
+                    {
+                        if(cp1.Staus__c == 'Active')
+                        opp.Active_Customer_project__c = true;
+                    }
+                                    
+                    
+                }  
+                
+                update lstOpp;
+                
+            }
+        }
+    }
+
+}
+
+
+
