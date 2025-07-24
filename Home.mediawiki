@@ -33,3 +33,64 @@ when BEFORE_DELETE
 }
 
 2. _**Create a field named Count of Contacts on Account Object. When we add the Contacts for that Account then Count will populate in the field on Account   details page. When we delete the Contacts for that Account, then Count will update automatically. **_**_
+
+trigger ContactTrigger on Contact (after insert, after delete)
+ {
+ContactTriggerHandler.run();
+}
+
+public class ContactTriggerHandler {
+    
+    public static void run()
+    {
+        switch on Trigger.OperationType
+        {
+            when AFTER_INSERT
+            {
+                List<Contact> lstContact = Trigger.new;
+                
+                Set<Id> accId = new Set<Id>();
+                
+                for(Contact c:lstContact)
+                {
+                    accId.add(c.AccountId);
+                }
+                
+                List<Account> lstAcc = [SELECT Count_Of_Contacts__c, (SELECT Id FROM Contacts) FROM Account
+                                       WHERE Id IN:accId];
+                
+                for(Account a:lstAcc)
+                {
+                    a.Count_Of_Contacts__c = a.Contacts.size();
+                }
+                update lstAcc;
+                
+            }
+            
+            when AFTER_DELETE
+            {
+                List<Contact> lstCon = Trigger.Old;
+                
+                Set<Id> accId = new Set<Id>();
+                
+                for(Contact c:lstCon)
+                {
+                    accId.add(c.AccountId);
+                }
+                
+                List<Account> lstAcc = [SELECT Count_Of_Contacts__c, (SELECT Id FROM Contacts) FROM Account
+                                       WHERE Id IN:accId];
+                
+                for(Account a:lstAcc)
+                {
+                    a.Count_Of_Contacts__c = a.Contacts.size();
+                }
+                update lstAcc;
+                
+                                
+            }
+        }
+    }
+
+}
+ 
