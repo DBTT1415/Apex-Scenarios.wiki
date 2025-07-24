@@ -127,6 +127,26 @@ switch on Trigger.OperationType
                 if(lstCon.size()!=NULL)
                     insert lstCon;
 }
+when AFTER_UPDATE
+            {
+                List<Account> lstAcc = Trigger.new;
+                
+                List<Contact> lstCon = new List<Contact>();
+                
+               for(Account a:lstAcc)
+               {
+                   for(integer i =1;i<=a.Number_of_Locations__c; i++)
+                   {
+                     Contact c = new Contact();
+                    c.LastName = 'Contact '+i ;
+                    c.AccountId =a.Id;
+                    lstCon.add(c); 
+                   }
+               }
+                if(lstCon.size()!=NULL)
+                    insert lstCon;
+}
+
 }
 }
 }
