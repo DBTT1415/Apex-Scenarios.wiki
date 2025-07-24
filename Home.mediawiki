@@ -174,27 +174,19 @@ List<Customer_Project__c> lstCp = Trigger.new;
  Set<Id> oppId = new Set<Id> ();
 for(Custom_Project__c cp:lstCp)
                 {
-                   if(cp.Opportunity__c != NULL)
+                   if(cp.Opportunity__c != NULL && cp.Status__c == 'Active')
                        oppId.add(cp.Opportunity__c);
                 }
                 
                 List<Opportunity> lstOpp = [SELECT Active_Customer_project__c,
-                                            (SELECT Staus__c FROM Customer_Projects__r) 
-                                            FROM Opportunity
+                                             FROM Opportunity
                                            	WHERE Id IN:oppId];
-                system.debug(lstOpp);
-                
+                               
                 for(Opportunity opp:lstOpp)
                 {
-                    for(Customer_Project__c cp1:opp.Customer_Projects__r)
-                    {
-                        if(cp1.Staus__c == 'Active')
                         opp.Active_Customer_project__c = true;
                     }
-                                    
-                    
-                }  
-                
+                                       
                 update lstOpp;
                 
             }
@@ -203,5 +195,6 @@ for(Custom_Project__c cp:lstCp)
 
 }
 
+5. 
 
 
