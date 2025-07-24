@@ -94,3 +94,40 @@ public class ContactTriggerHandler {
 
 }
  
+3. Create Custom field called "Number of locations" on the Account Object (Data Type = Number) . Write a trigger to create the number of contacts which are equal to the number which we will enter  in the Number of locations field on Account object.
+
+trigger AccountTrigger on Account (before delete)
+{
+   AccountTriggerHndler.run();
+}
+
+public class AccountTriggerHandler
+{
+public static void run()
+{
+switch on Trigger.OperationType
+{
+
+ when AFTER_INSERT
+            {
+                List<Account> lstAcc = Trigger.new;
+                
+                List<Contact> lstCon = new List<Contact>();
+                
+               for(Account a:lstAcc)
+               {
+                   for(integer i =1;i<=a.Number_of_Locations__c; i++)
+                   {
+                     Contact c = new Contact();
+                    c.LastName = 'Contact '+i ;
+                    c.AccountId =a.Id;
+                    lstCon.add(c); 
+                   }
+               }
+                if(lstCon.size()!=NULL)
+                    insert lstCon;
+}
+}
+}
+}
+
