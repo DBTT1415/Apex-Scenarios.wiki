@@ -195,6 +195,81 @@ for(Custom_Project__c cp:lstCp)
 
 }
 
-5. 
+5. Create a field called 'Contact Relationship' checkbox on the Contact object and Create the related object called 'Contact Relationship' which is related to Contacts. (Look up Relationship)
+
+a. When we create Contact by checking Contact Relationship Checkbox, then Contact Relationship will be automatically created for that contact.
+
+b. When we change the Owner of the Contact Relationship, then the Owner Name will be automatically populated in the Contact Relationship Name field. 
+
+c. when we delete the Contact, then Contact Relationship will be deleted automatically. 
+
+d. When we undelete the Contact, the Contact relationship will be undeleted automatically. 
 
 
+a. trigger ContactTrigger on Contact (after insert) 
+{
+             ContactTriggerHandler.run();
+}
+public class ContactTriggerHandler {
+    
+    public static void run()
+    {
+        switch on Trigger.OperationType
+        {
+            when AFTER_INSERT
+            {
+                List<Contact> lstContact = Trigger.new;
+                
+                List<Contact_Relationship__c> lstCr = new List<Contact_Relationship__c>();
+                
+                for(Contact c:lstContact)
+                {
+                    if(c.Contact_Relationship__c == true)
+                    {
+                        Contact_Relationship__c cr = new Contact_Relationship__c();
+                        cr.Name = 'CR for Contact with CR checkbox checked';
+                        cr.Contact__c = c.Id;
+                        lstCr.add (cr);
+                    }
+                }
+                if(lstCr.size() != NULL)
+                    insert lstCr; 
+}
+}
+}
+}
+
+b. trigger ContactRelationshipTrigger on Contact_Relationship__c (before update) {
+    
+    ContactRelationshipTriggerHandler.run();
+
+}
+
+public class ContactRelationshipTriggerHandler {
+    
+    public static void run()
+    {
+        switch on Trigger.OperationType
+        {
+            when BEFORE_UPDATE
+            {
+                List<Contact_Relationship__c> lstCr = Trigger.new;
+                
+                Map<Id,Contact_Relationship__c> oldMap = (Map<Id,Contact_Relationship__c>) Trigger.oldMap;
+                
+                for(Contact_Relationship__c cr:lstCr)
+                {
+                    Contact_Relationship__c oldCr = oldMap.get(cr.Id);
+                                        
+                    if(cr.OwnerId != oldcr.OwnerId)
+                    {
+                        String UserName = UserInfo.getName();
+                        cr.Name = UserName;
+                    }
+                        
+                }
+            }
+        }
+    }
+
+}
