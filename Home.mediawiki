@@ -31,3 +31,5 @@ when BEFORE_DELETE
 }
 }
 }
+
+2. _**Create a field named Count of Contacts on Account Object. When we add the Contacts for that Account then Count will populate in the field on Account   details page. When we delete the Contacts for that Account, then Count will update automatically. **_**_
