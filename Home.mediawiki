@@ -273,3 +273,24 @@ public class ContactRelationshipTriggerHandler {
     }
 
 }
+
+c. Since we need to delete the related record, if we use AFTER DELETE, the related record will not be deleted. The Contact and Contact Relationship objects have look up relationship. Once the Contact object is deleted, the lookup field in Contact relationship object will be NULL or empty. So when we query the Contact Relationship records whose Conatct__c field is in Trigger.Old, we get no records (0 records). So we need to use Before delete to delete both Contact and Contact Relationship records.
+
+when BEFORE_DELETE
+            {
+                List<Contact> lstCon = Trigger.old;
+                system.debug(lstCon);
+                
+                Set<Id> conIds = new Set<Id>();
+                for(Contact c:lstCon)
+                {
+                    conIds.add(c.Id);
+                }
+                system.debug(conIds);
+               
+                List<Contact_Relationship__c> lstCr = [SELECT Id, Contact__c 
+                                                       FROM Contact_Relationship__c
+                                                       WHERE Contact__c IN:conIds];
+                system.debug(lstCr);
+                delete lstCr;
+            }
