@@ -274,7 +274,7 @@ public class ContactRelationshipTriggerHandler {
 
 }
 
-c. Since we need to delete the related record, if we use AFTER DELETE, the related record will not be deleted. The Contact and Contact Relationship objects have look up relationship. Once the Contact object is deleted, the lookup field in Contact relationship object will be NULL or empty. So when we query the Contact Relationship records whose Conatct__c field is in Trigger.Old, we get no records (0 records). So we need to use Before delete to delete both Contact and Contact Relationship records.
+c. Since we need to delete the related record, if we use AFTER DELETE, the related record will not be deleted. The Contact and Contact Relationship objects have look up relationship. Once the Contact object is deleted, the lookup field in Contact relationship object will be NULL or empty. So when we query the Contact Relationship records whose Contact__c field is in Trigger.Old, we get no records (0 records). So we need to use Before delete to delete both Contact and Contact Relationship records.
 
 when BEFORE_DELETE
             {
@@ -294,3 +294,27 @@ when BEFORE_DELETE
                 system.debug(lstCr);
                 delete lstCr;
             }
+
+d. When we are querying the undeleted records, we have use ALL ROWS explicitly and check if IsDeleted = True.
+
+ when AFTER_UNDELETE
+            {
+                List<Contact> lstCon = Trigger.new;
+                
+                Set<Id> conIds = new Set<Id>();
+                for(Contact c:lstCon)
+                {
+                    conIds.add(c.Id);
+                }
+                
+                List<Contact_Relationship__c> lstCr = [SELECT Id,Contact__c 
+                                                       FROM Contact_Relationship__c 
+                                                      	WHERE Contact__c IN:conIds
+                                                        AND IsDeleted = true
+                                                         ALL ROWS];
+                system.debug(lstCr);
+                undelete lstCr;
+            }
+
+
+6.  Create an object called Customer and create the Master Detail Relationship on Customer object so that Customer will be the related list to Account record. Create the field called 'Account Manager' on Customer object which is lookup to the user object. When we create Customer record for account record, then the user in Account manager field will be automatically added to Account Team of that associated account. 
